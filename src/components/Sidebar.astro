@@ -1,0 +1,218 @@
+---
+const navItems = [
+  { id: 'hero', label: 'Start' },
+  { id: 'about', label: 'Über mich' },
+  { id: 'services', label: 'Leistungen' },
+  { id: 'experience', label: 'Erfahrung' },
+  { id: 'process', label: 'Vorgehensweise' },
+  { id: 'contact', label: 'Kontakt' }
+];
+---
+
+<nav class="sidebar">
+  <div class="sidebar-header">
+    <h3>Niklas Terhorst</h3>
+    <p class="subtitle">Networks Redefined</p>
+  </div>
+  
+  <ul class="nav-list">
+    {navItems.map(item => (
+      <li>
+        <a href={`#${item.id}`} class="nav-link" data-section={item.id}>
+          {item.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+  
+  <div class="sidebar-footer">
+    <a href="mailto:niklas@terhorst.io" class="footer-link" title="E-Mail">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+        <polyline points="22,6 12,13 2,6"></polyline>
+      </svg>
+    </a>
+    <a href="https://de.linkedin.com/in/niklas-terhorst" target="_blank" rel="noopener noreferrer" class="footer-link" title="LinkedIn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+        <rect x="2" y="9" width="4" height="12"></rect>
+        <circle cx="4" cy="4" r="2"></circle>
+      </svg>
+    </a>
+  </div>
+</nav>
+
+<script>
+  // Smooth scrolling
+  document.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const targetId = link.getAttribute('href')?.slice(1);
+      if (targetId) {
+        const target = document.getElementById(targetId);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    });
+  });
+
+  // Active section highlighting
+  function updateActiveSection() {
+    // Wenn ganz oben (innerhalb von 100px), aktiviere Hero
+    if (window.scrollY < 100) {
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('data-section') === 'hero') {
+          link.classList.add('active');
+        }
+      });
+      return;
+    }
+
+    // Ansonsten finde die aktuell sichtbarste Section
+    const sections = document.querySelectorAll('section[id]');
+    let currentSection = '';
+    
+    sections.forEach(section => {
+      const rect = section.getBoundingClientRect();
+      // Section ist sichtbar wenn ihr oberer Rand im oberen Drittel des Viewports ist
+      if (rect.top <= window.innerHeight / 3 && rect.bottom > 0) {
+        currentSection = section.id;
+      }
+    });
+
+    if (currentSection) {
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('data-section') === currentSection) {
+          link.classList.add('active');
+        }
+      });
+    }
+  }
+
+  // Initial update
+  updateActiveSection();
+
+  // Update beim Scrollen (mit Throttling)
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      window.requestAnimationFrame(() => {
+        updateActiveSection();
+        ticking = false;
+      });
+      ticking = true;
+    }
+  });
+</script>
+
+<style>
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 240px;
+    height: 100vh;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.98), rgba(30, 41, 59, 0.95));
+    backdrop-filter: blur(10px);
+    border-right: 1px solid rgba(100, 116, 139, 0.2);
+    padding: 2rem 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    overflow-y: auto;
+  }
+
+  .sidebar-header {
+    padding: 0 1.5rem 1.5rem;
+    border-bottom: 1px solid rgba(100, 116, 139, 0.2);
+    margin-bottom: 1.5rem;
+  }
+
+  .sidebar-header h3 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin: 0 0 0.25rem 0;
+  }
+
+  .subtitle {
+    font-size: 0.8125rem;
+    color: var(--color-accent);
+    margin: 0;
+  }
+
+  .nav-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex: 1;
+  }
+
+  .nav-link {
+    display: block;
+    padding: 0.625rem 1.5rem;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    border-left: 3px solid transparent;
+  }
+
+  .nav-link:hover {
+    color: var(--color-accent);
+    background: rgba(100, 116, 139, 0.1);
+    border-left-color: var(--color-accent);
+  }
+
+  .nav-link.active {
+    color: var(--color-accent);
+    background: rgba(249, 115, 22, 0.1);
+    border-left-color: var(--color-accent);
+  }
+
+  .sidebar-footer {
+    padding: 1.5rem 1.5rem 0;
+    border-top: 1px solid rgba(100, 116, 139, 0.2);
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+  }
+
+  .footer-link {
+    color: var(--color-text-secondary);
+    transition: color 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .footer-link:hover {
+    color: var(--color-accent);
+  }
+
+  @media (max-width: 1024px) {
+    .sidebar {
+      width: 200px;
+    }
+    
+    .sidebar-header h3 {
+      font-size: 1rem;
+    }
+    
+    .nav-link {
+      font-size: 0.8125rem;
+      padding: 0.5rem 1rem;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .sidebar {
+      display: none;
+    }
+  }
+</style>
+

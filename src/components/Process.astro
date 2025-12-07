@@ -1,0 +1,71 @@
+---
+import { processContent } from '../data/content';
+---
+
+<section id="process">
+	<div class="container">
+		<div class="section-heading" data-animate>
+			<p class="eyebrow">Vorgehensweise</p>
+			<h2 class="headline">Wie ich arbeite</h2>
+			<p class="muted">Strukturiert, transparent und mit klarem Fokus auf das Ergebnis.</p>
+		</div>
+
+		<div class="process-grid">
+			{processContent.map((step, index) => (
+				<article class="surface process-card" data-animate style={`transition-delay: ${index * 80}ms;`}>
+					<span class="process-step">{String(index + 1).padStart(2, '0')}</span>
+					<h3>{step.title}</h3>
+					<p class="muted">{step.description}</p>
+				</article>
+			))}
+		</div>
+	</div>
+</section>
+
+<style>
+	.process-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+		gap: 1.25rem;
+	}
+
+	.process-card {
+		display: flex;
+		flex-direction: column;
+		gap: 0.625rem;
+		position: relative;
+		overflow: hidden;
+	}
+
+	.process-card::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(circle at top, rgba(249, 115, 22, 0.1), transparent 65%);
+		opacity: 0;
+		transition: opacity 0.3s ease;
+	}
+
+	.process-card:hover::after {
+		opacity: 1;
+	}
+
+	.process-step {
+		font-size: 2rem;
+		font-weight: 700;
+		color: rgba(249, 115, 22, 0.15);
+		line-height: 1;
+	}
+
+	.process-card h3 {
+		font-size: 1.125rem;
+		font-weight: 700;
+		margin: 0;
+	}
+
+	.process-card p {
+		font-size: 0.875rem;
+		margin: 0;
+	}
+</style>
+
